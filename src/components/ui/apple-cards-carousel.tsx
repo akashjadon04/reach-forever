@@ -293,7 +293,7 @@ export const BlurImage = ({
       src={src as string}
       width={width}
       height={height}
-      loading="eager"
+      loading="lazy"
       decoding="async"
       alt={alt ? alt : "Reach Forever case study"}
       {...rest}

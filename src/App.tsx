@@ -6,15 +6,15 @@ import type { RouteKey } from "./data/agency";
 import AppleHeader from "./components/chrome/AppleHeader";
 import AppleFooter from "./components/chrome/AppleFooter";
 import HomeView from "./components/views/HomeView";
+import ServicesView from "./components/views/ServicesView";
+import ReviewsView from "./components/views/ReviewsView";
+import DocumentsView from "./components/views/DocumentsView";
+import BookingView from "./components/views/BookingView";
 import ReelLightbox, { type LightboxItem } from "./components/interactive/ReelLightbox";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ServicesView = lazy(() => import("./components/views/ServicesView"));
 const AboutView = lazy(() => import("./components/views/AboutView"));
-const ReviewsView = lazy(() => import("./components/views/ReviewsView"));
-const DocumentsView = lazy(() => import("./components/views/DocumentsView"));
-const BookingView = lazy(() => import("./components/views/BookingView"));
 
 function parseHashRoute(hash: string): RouteKey {
   const clean = hash.replace(/^#\/?/, "").toLowerCase();
@@ -31,7 +31,7 @@ function RouteFallback() {
     <div className="flex min-h-[70vh] items-center justify-center bg-[#fbfbfd] pt-24">
       <div className="flex items-center gap-2.5 rounded-full border border-black/8 bg-white px-5 py-2.5 text-xs font-semibold text-[#424245] shadow-xs">
         <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-violet-700" />
-        Loading Reach Forever Studio...
+        Loading About Reach Forever...
       </div>
     </div>
   );
@@ -47,7 +47,14 @@ export default function App() {
   useEffect(() => {
     const onHash = () => setRoute(parseHashRoute(window.location.hash));
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    // Warm up the standalone WorldMap chunk gently after initial paint so About clicks feel instant
+    const warmTimer = window.setTimeout(() => {
+      void import("./components/views/AboutView");
+    }, 1500);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.clearTimeout(warmTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -79,24 +86,26 @@ export default function App() {
         <AppleHeader route={route} onNavigate={navigate} />
 
         <main>
-          <Suspense fallback={<RouteFallback />}>
-            {route === "home" && (
-              <HomeView
-                onNavigate={navigate}
-                onOpenLightbox={setLightbox}
-                onSelectPlan={choosePlan}
-              />
-            )}
-            {route === "services" && (
-              <ServicesView onNavigate={navigate} onSelectPlan={choosePlan} />
-            )}
-            {route === "about" && <AboutView onNavigate={navigate} />}
-            {route === "reviews" && (
-              <ReviewsView onNavigate={navigate} onOpenLightbox={setLightbox} />
-            )}
-            {route === "documents" && <DocumentsView onNavigate={navigate} />}
-            {route === "book" && <BookingView initialPlan={selectedPlan} />}
-          </Suspense>
+          {route === "home" && (
+            <HomeView
+              onNavigate={navigate}
+              onOpenLightbox={setLightbox}
+              onSelectPlan={choosePlan}
+            />
+          )}
+          {route === "services" && (
+            <ServicesView onNavigate={navigate} onSelectPlan={choosePlan} />
+          )}
+          {route === "about" && (
+            <Suspense fallback={<RouteFallback />}>
+              <AboutView onNavigate={navigate} />
+            </Suspense>
+          )}
+          {route === "reviews" && (
+            <ReviewsView onNavigate={navigate} onOpenLightbox={setLightbox} />
+          )}
+          {route === "documents" && <DocumentsView onNavigate={navigate} />}
+          {route === "book" && <BookingView initialPlan={selectedPlan} />}
         </main>
 
         <AppleFooter onNavigate={navigate} />

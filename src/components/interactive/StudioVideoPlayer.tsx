@@ -30,19 +30,32 @@ export default function StudioVideoPlayer({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(!autoPlay);
+  const [nearViewport, setNearViewport] = useState(false);
 
-  // Auto-pause offscreen videos to keep scrolling smooth with zero background decoding
+  // Defer video network stream until within 300px of viewport and pause cleanly when offscreen
   useEffect(() => {
     const container = wrapRef.current;
     const el = videoRef.current;
     if (!container || !el) return;
 
-    const io = new IntersectionObserver(
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    preloadObserver.observe(container);
+
+    const playObserver = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting && !el.paused) {
           el.pause();
           setPaused(true);
         } else if (entry.isIntersecting && autoPlay && el.paused) {
+          setNearViewport(true);
           el.play()
             .then(() => setPaused(false))
             .catch(() => {});
@@ -50,23 +63,18 @@ export default function StudioVideoPlayer({
       },
       { threshold: 0.12 },
     );
-    io.observe(container);
-    return () => io.disconnect();
+    playObserver.observe(container);
+    return () => {
+      preloadObserver.disconnect();
+      playObserver.disconnect();
+    };
   }, [autoPlay, src]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
     el.muted = muted;
-    if (autoPlay) {
-      el.play()
-        .then(() => setPaused(false))
-        .catch(() => setPaused(true));
-    } else {
-      el.pause();
-      setPaused(true);
-    }
-  }, [src, autoPlay]);
+  }, [src, muted]);
 
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -110,13 +118,12 @@ export default function StudioVideoPlayer({
     >
       <video
         ref={videoRef}
-        src={src}
+        src={nearViewport ? src : undefined}
         poster={poster}
-        autoPlay={autoPlay}
         loop={loop}
         muted={muted}
         playsInline
-        preload={autoPlay ? "metadata" : "none"}
+        preload={nearViewport ? "metadata" : "none"}
         className="h-full w-full object-cover"
       />
 
