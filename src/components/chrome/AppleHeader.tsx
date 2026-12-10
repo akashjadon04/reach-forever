@@ -39,6 +39,10 @@ export default function AppleHeader({ route, onNavigate }: AppleHeaderProps) {
             <img
               src={AGENCY_MEDIA.logoSmall}
               alt="Reach Forever"
+              width={36}
+              height={36}
+              decoding="sync"
+              fetchPriority="high"
               className="h-8 w-8 rounded-full border border-black/10 bg-white object-cover sm:h-9 sm:w-9"
             />
             <span className="flex flex-col leading-none">

@@ -257,7 +257,8 @@ export const ProductCard = ({
           height="800"
           width="420"
           draggable={false}
-          loading="eager"
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover/product:scale-[1.03]"
           alt={product.title}
         />
