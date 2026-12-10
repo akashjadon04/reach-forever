@@ -1,0 +1,36 @@
+{
+  "name": "reachforever-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Reach Forever — Interactive 3D & Scroll-Choreographed Digital Growth Agency Experience.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@radix-ui/react-icons": "^1.3.2",
+    "@tabler/icons-react": "^3.56.0",
+    "clsx": "^2.1.1",
+    "cobe": "^2.2.0",
+    "dotted-map": "^3.1.0",
+    "gsap": "^3.15.0",
+    "lenis": "^1.3.30",
+    "lucide-react": "^0.546.0",
+    "motion": "^15.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
